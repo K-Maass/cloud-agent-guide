@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Form to Claude cloud agent · Setup guide · Karim Maass</title>
+<style>
+@font-face { font-family: "Sinistre"; src: url("fonts/Sinistre-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Sneaky Times"; src: url("fonts/Sneaky-Times.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --paper: #FBFAF6; --oat: #F4EEE1; --ink: #141413; --clay: #E26C46; --clay-deep: #B4502F; --sky: #5A99D8; --ochre: #EBB447;
+  --ink-2: rgba(20, 20, 19, .74);   /* reading text */
+  --ink-3: rgba(20, 20, 19, .52);   /* small labels */
+  --hair: rgba(20, 20, 19, .8);
+  --hair-soft: rgba(20, 20, 19, .18);
+  --display: "Sinistre", "Arial Narrow", sans-serif;
+  --text: "Sneaky Times", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --rail: 232px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.6 var(--text); font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0, "clig" 0, "hlig" 0; }
+h1, h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .005em; font-feature-settings: "calt" 0, "liga" 0; }
+code, pre, .mono { font-family: var(--mono); font-feature-settings: "liga" 0, "calt" 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--clay); }
+a:hover { color: var(--clay-deep); }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li { margin: 0 0 6px; }
+b { font-weight: 400; color: var(--ink); }
+:not(pre) > code { font-size: .78em; background: var(--oat); padding: .1em .35em; border-radius: 2px; overflow-wrap: anywhere; color: var(--ink); }
+
+/* ---------- rail ---------- */
+.rail { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); padding: 40px 20px 24px 32px; border-right: 1px solid var(--hair-soft); background: var(--paper); overflow-y: auto; z-index: 5; }
+.rail-t { font: 12px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 18px; }
+.rail ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.rail ol::before { content: ""; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 1px; background: var(--hair-soft); }
+.rail li { position: relative; padding-left: 20px; margin: 0 0 7px; }
+.rail li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border: 1px solid var(--ink-3); border-radius: 50%; background: var(--paper); }
+.rail a { display: block; text-decoration: none; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
+.rail a:hover { color: var(--ink); }
+.rail .n { display: block; font: 11px/1.4 var(--mono); color: var(--ink-3); }
+.rail li.on::before { background: var(--clay); border-color: var(--clay); }
+.rail li.on a { color: var(--ink); }
+
+/* ---------- sheet ---------- */
+.sheet { max-width: 900px; margin: 0 0 0 var(--rail); padding: 56px 64px 96px; }
+@media (min-width: 1360px) { .sheet { margin-left: calc(var(--rail) + (100vw - var(--rail) - 900px) / 2 - 40px); } }
+main { min-width: 0; }
+
+/* ---------- title ---------- */
+.title { padding-bottom: 36px; border-bottom: 1px solid var(--hair); }
+.byline { font: 12px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 22px; }
+h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: .98; margin: 0 0 24px; max-width: 18ch; }
+.lede { font-size: 22px; line-height: 1.5; color: var(--ink-2); max-width: 34em; margin: 0 0 28px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 12px 0 0; border-top: 1px solid var(--hair-soft); list-style: none; }
+.facts li { margin: 0; padding: 0 22px; border-left: 1px solid var(--hair-soft); font-size: 17px; line-height: 1.4; }
+.facts li:first-child { padding-left: 0; border-left: 0; }
+.facts .k { display: block; font: 11px/1.6 var(--mono); color: var(--ink-3); }
+
+/* ---------- contents (narrow screens) ---------- */
+.toc { display: none; }
+
+/* ---------- sections ---------- */
+section { padding: 64px 0 8px; }
+section + section { border-top: 1px solid var(--hair-soft); margin-top: 48px; }
+.meta { font: 12px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 10px; }
+h2 { font-size: 44px; line-height: .98; margin: 0 0 22px; max-width: 20ch; }
+h3 { font: 400 22px/1.3 var(--text); margin: 36px 0 10px; color: var(--ink); }
+section > p, section > ul, section > ol { max-width: 38em; color: var(--ink-2); }
+section > ul li, section > ol li { padding-left: 2px; }
+
+/* ---------- code ---------- */
+.cmd { margin: 18px 0 18px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.cmd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; padding: 5px 0; border-bottom: 1px solid var(--hair-soft); font: 12px/1.3 var(--mono); color: var(--ink); }
+.cmd-copy { font: 12px/1 var(--mono); color: var(--clay-deep); background: transparent; border: 1px solid var(--clay); border-radius: 2px; padding: 6px 10px; cursor: pointer; }
+.cmd-copy:hover { background: var(--clay); color: var(--paper); }
+.cmd-copy:focus-visible { outline: 2px solid var(--clay-deep); outline-offset: 2px; }
+.cmd pre { margin: 0; padding: 14px 0 16px; overflow-x: auto; font-size: 14px; line-height: 1.65; tab-size: 2; }
+.cmd pre code { white-space: pre; }
+.cmd .c { color: var(--ink-3); }
+.cmd.out { background: var(--oat); border-top-color: var(--hair-soft); border-bottom-color: var(--hair-soft); }
+.cmd.out .cmd-bar { padding-left: 16px; padding-right: 16px; color: var(--ink-3); }
+.cmd.out pre { padding-left: 16px; padding-right: 16px; }
+
+/* replaceable values inside code */
+.v { color: var(--clay-deep); background: rgba(235, 180, 71, .3); border-bottom: 1px dashed var(--clay-deep); border-radius: 1px; padding: 1px 1px 0; cursor: text; outline: none; white-space: pre; }
+.v:hover { background: rgba(235, 180, 71, .48); }
+.v:focus { background: rgba(235, 180, 71, .55); border-bottom: 1px solid var(--clay-deep); color: var(--ink); }
+.v.set { color: var(--ink); background: transparent; border-bottom: 1px solid var(--clay); }
+.v.set:focus { background: rgba(235, 180, 71, .3); }
+.hint { font: 12px/1.5 var(--mono); color: var(--ink-3); margin: 18px 0 -8px; max-width: none; }
+.hint .v { cursor: default; }
+
+/* expected output and callouts */
+.see { font-size: 18px; }
+.see-l, .lab { font: 12px/1.4 var(--mono); color: var(--ink); }
+.see-l { margin-right: 6px; }
+.lab { display: block; margin: 0 0 6px; }
+.check, .note, .warn { margin: 26px 0 20px; max-width: 42em; font-size: 18px; color: var(--ink-2); }
+.check { padding: 12px 0 0; border-top: 3px double var(--ink); }
+.note { padding: 12px 0 0; border-top: 1px solid var(--hair-soft); }
+.warn { padding: 12px 0 0 16px; border-left: 2px solid var(--clay); }
+.warn .lab { color: var(--clay-deep); }
+p.note { padding-top: 12px; font-size: 16px; }
+
+/* ---------- tables ---------- */
+.table { margin: 18px 0 20px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.5; }
+th { font: 400 11.5px/1.4 var(--mono); color: var(--ink-3); text-align: left; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--hair-soft); color: var(--ink-2); }
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: 1px solid var(--ink); }
+td code { white-space: nowrap; }
+.tt td:first-child { min-width: 180px; }
+
+/* ---------- flow ---------- */
+.flow { margin: 10px 0 22px; }
+.flow ol { list-style: none; margin: 0; padding: 0; }
+.flow li { margin: 0; }
+.node { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0 28px; border: 1px solid var(--ink); padding: 16px 20px 15px; background: var(--paper); }
+.node-l { font: 11.5px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 4px; }
+.node-n { font: 700 28px/1 var(--display); text-transform: uppercase; margin: 0; letter-spacing: .01em; }
+.node ul { list-style: none; margin: 0; padding: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); align-self: center; }
+.node ul li { margin: 0; padding: 0 0 0 14px; position: relative; }
+.node ul li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 1px; background: var(--ink-3); }
+.link { position: relative; height: 58px; padding-left: 62px; display: flex; align-items: center; font: 12.5px/1.3 var(--mono); color: var(--ink); }
+.link::before { content: ""; position: absolute; left: 40px; top: 0; bottom: 7px; width: 1px; background: var(--ink); }
+.link::after { content: ""; position: absolute; left: 36px; bottom: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 8px solid var(--ink); }
+.link code { font-size: 12.5px; background: none; padding: 0; color: var(--clay-deep); }
+.flow figcaption { font-size: 17px; color: var(--ink-2); margin-top: 16px; max-width: 38em; }
+
+.sources li { font-size: 16px; overflow-wrap: anywhere; }
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--hair); font: 12px/1.6 var(--mono); color: var(--ink-3); }
+
+/* ---------- narrower ---------- */
+@media screen and (max-width: 1120px) {
+  .rail { display: none; }
+  .sheet { margin: 0 auto; padding: 40px 40px 80px; }
+  .toc { display: block; margin: 28px 0 0; }
+  .toc .rail-t { margin-bottom: 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+  .toc li { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--hair-soft); break-inside: avoid; font-size: 16px; line-height: 1.35; }
+  .toc a { text-decoration: none; }
+  .toc .n { font: 11px var(--mono); color: var(--ink-3); margin-right: 8px; }
+}
+@media screen and (max-width: 720px) {
+  body { font-size: 17.5px; }
+  .sheet { padding: 28px 16px 64px; }
+  h1 { font-size: 42px; }
+  .lede { font-size: 19px; }
+  .facts { display: block; }
+  .facts li, .facts li:first-child { border-left: 0; margin: 0 0 8px; padding: 0; }
+  h2 { font-size: 34px; }
+  h3 { font-size: 20px; }
+  section { padding-top: 44px; }
+  section + section { margin-top: 36px; }
+  .toc ol { columns: 1; }
+  .cmd pre { font-size: 12.5px; }
+  .see, .check, .note, .warn { font-size: 17px; }
+  .node { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
+  .node ul { margin-top: 10px; font-size: 15.5px; }
+  .node-n { font-size: 26px; }
+  .link { padding-left: 50px; }
+  .link::before { left: 30px; }
+  .link::after { left: 26px; }
+  .table { overflow: visible; }
+  .table table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table thead { display: none; }
+  .table tr { border-top: 1px solid var(--ink); padding: 6px 0 10px; }
+  .table tr:last-child { border-bottom: 1px solid var(--ink); }
+  .table td, tr:last-child td { border: 0; padding: 4px 0; }
+  .table td::before { content: attr(data-label); display: block; font: 11px/1.5 var(--mono); color: var(--ink-3); }
+  .tt td:first-child { min-width: 0; }
+  td code { white-space: normal; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  @page { margin: 16mm 14mm; }
+  body { font-size: 10.5pt; background: #fff; }
+  .lede { font-size: 13pt; }
+  .see, .check, .note, .warn, p.note, .flow figcaption { font-size: 10.5pt; }
+  table { font-size: 9.5pt; }
+  .node ul { font-size: 9.5pt; }
+  .node-n { font-size: 18pt; }
+  .node { grid-template-columns: 200px minmax(0, 1fr); }
+  .rail, .toc, .cmd-copy, .hint { display: none !important; }
+  .sheet { margin: 0; padding: 0; max-width: none; }
+  h1 { font-size: 34pt; }
+  h2 { font-size: 22pt; break-after: avoid; }
+  h3, .meta { break-after: avoid; }
+  section { padding-top: 18pt; }
+  section + section { margin-top: 18pt; }
+  .cmd, .check, .warn, .note, .node, .link, tr, .flow { break-inside: avoid; }
+  .cmd pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.5pt; }
+  .cmd pre code { white-space: pre-wrap; }
+  .v { background: none; border-bottom: 1px dashed var(--clay-deep); white-space: pre-wrap; }
+  .table { overflow: visible; }
+  td code { white-space: normal; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font: 7.5pt var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
+  .sources a::after { content: ""; }
+  footer { margin-top: 24pt; }
+}
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-label="Contents">
+  <p class="rail-t">Contents</p>
+  <ol>
+    <li><a href="#end">What you'll have</a></li>
+    <li><a href="#before">Before you start</a></li>
+    <li><a href="#flow">How it fits together</a></li>
+    <li><a href="#s1"><span class="n">Step 1</span>Test the Worker locally</a></li>
+    <li><a href="#s2"><span class="n">Step 2</span>Prompt and facts repo</a></li>
+    <li><a href="#s3"><span class="n">Step 3</span>Cloud environment</a></li>
+    <li><a href="#s4"><span class="n">Step 4</span>Task and API trigger</a></li>
+    <li><a href="#s5"><span class="n">Step 5</span>Fire it once by hand</a></li>
+    <li><a href="#s6"><span class="n">Step 6</span>Deploy the Worker</a></li>
+    <li><a href="#s7"><span class="n">Step 7</span>Connect your form</a></li>
+    <li><a href="#s8"><span class="n">Step 8</span>Go live</a></li>
+    <li><a href="#values">Where each value goes</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#costs">Costs and limits</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#adapt">Adapting it</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<div class="sheet">
+
+  <header class="title">
+    <p class="byline">Setup guide · Karim Maass</p>
+    <h1>Start a Claude cloud agent from your website's contact form</h1>
+    <p class="lede">From an empty folder to a form that starts a Claude cloud session, which researches the request and drafts a reply for you to review. This is the setup behind the demo in my video on agents that work while you sleep.</p>
+    <ul class="facts">
+      <li><span class="k">Time</span>About an hour the first time</li>
+      <li><span class="k">Cost</span>Your Claude plan plus Cloudflare's free tier</li>
+      <li><span class="k">Level</span>Comfortable in a terminal</li>
+    </ul>
+    <nav class="toc" aria-label="Contents">
+      <p class="rail-t">Contents</p>
+      <ol>
+        <li><a href="#end">What you'll have</a></li>
+        <li><a href="#before">Before you start</a></li>
+        <li><a href="#flow">How it fits together</a></li>
+        <li><a href="#s1"><span class="n">1</span>Test the Worker locally</a></li>
+        <li><a href="#s2"><span class="n">2</span>Prompt and facts repo</a></li>
+        <li><a href="#s3"><span class="n">3</span>Cloud environment</a></li>
+        <li><a href="#s4"><span class="n">4</span>Task and API trigger</a></li>
+        <li><a href="#s5"><span class="n">5</span>Fire it once by hand</a></li>
+        <li><a href="#s6"><span class="n">6</span>Deploy the Worker</a></li>
+        <li><a href="#s7"><span class="n">7</span>Connect your form</a></li>
+        <li><a href="#s8"><span class="n">8</span>Go live</a></li>
+        <li><a href="#values">Where each value goes</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#costs">Costs and limits</a></li>
+        <li><a href="#trouble">Troubleshooting</a></li>
+        <li><a href="#adapt">Adapting it</a></li>
+        <li><a href="#sources">Sources</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="end">
+      <h2>What you'll have at the end</h2>
+      <p>Someone fills in the contact form on your site. A small Cloudflare Worker checks the request, adds a secret token and starts a Claude scheduled task through its API trigger. Claude opens a fresh cloud session, reads the enquiry, looks up the sender's website if it's allowed to, works out a rough quote from a pricing file you keep in a GitHub repository, and writes a reply.</p>
+      <p>The reply stays a draft. It sits in the session's final message (or, if you add the Gmail connector, the prompt tells Claude to save it as a Gmail draft), and you decide whether to send it. The visitor sees your normal thank-you message either way.</p>
+      <p>You also get a starter Worker you can deploy as it is, with a local test that runs without any account.</p>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <h3>Accounts and plan</h3>
+      <ul>
+        <li>A claude.ai account on a Pro, Max, Ultra, Team or Enterprise plan with Claude Code on the web turned on. The API trigger runs on that subscription, so you don't need a Claude API key or API credits. (<a href="https://platform.claude.com/docs/en/api/claude-code/routines-fire">routines-fire reference</a>)</li>
+        <li>A GitHub account connected to Claude Code on the web. The task clones a repository at the start of each run. (<a href="https://code.claude.com/docs/en/routines">scheduled tasks docs</a>)</li>
+        <li>A free Cloudflare account for the Worker.</li>
+        <li>A website with a contact form you can edit, served over HTTPS (GitHub Pages works).</li>
+      </ul>
+      <h3>Tools on your computer</h3>
+      <ul>
+        <li>Node.js with npm. The starter pins Wrangler, Cloudflare's CLI, at 4.166.0 and installs it locally, so there's nothing to install globally.</li>
+        <li>A terminal and <code>curl</code>.</li>
+        <li>The starter folder from the email.</li>
+      </ul>
+      <div class="note"><span class="lab">Plan for about an hour</span>Most of it is the Claude side and one test run. Steps 1 to 5 don't touch your website, so you can stop after any of them.</div>
+    </section>
+
+    <section id="flow">
+      <h2>How it fits together</h2>
+      <figure class="flow" aria-labelledby="flowcap">
+        <ol>
+          <li class="node">
+            <div><p class="node-l">Your site</p><p class="node-n">Contact form</p></div>
+            <ul><li>name, email, company, website, message</li><li>a hidden honeypot field</li><li>no token in the page</li></ul>
+          </li>
+          <li class="link"><code>POST /lead</code></li>
+          <li class="node">
+            <div><p class="node-l">Cloudflare</p><p class="node-n">Worker</p></div>
+            <ul><li>checks Origin, validates, caps fields</li><li>3 per visitor, 10 per hour</li><li>adds the token from a Worker secret</li></ul>
+          </li>
+          <li class="link"><span><code>POST /fire</code>&nbsp; with the token</span></li>
+          <li class="node">
+            <div><p class="node-l">Scheduled task</p><p class="node-n">Claude's cloud</p></div>
+            <ul><li>fresh session with your prompt</li><li>form text in an untrusted block</li><li>reads pricing.md</li><li>network access: Limited</li></ul>
+          </li>
+          <li class="link">a draft back to you</li>
+          <li class="node">
+            <div><p class="node-l">You</p><p class="node-n">Draft reply</p></div>
+            <ul><li>in the session's final message, or a Gmail draft</li><li>you review it and send it yourself</li></ul>
+          </li>
+        </ol>
+        <figcaption id="flowcap">The browser only ever talks to the Worker. The token is stored in Cloudflare and sent only to the Fire URL, and the agent's prompt allows a draft, never a sent email.</figcaption>
+      </figure>
+      <p>Why the Worker is there: a static site can't call the trigger itself without putting the token in the page, where anyone could read it. The Worker is the smallest piece of server code that can hold the secret and say no to bad requests.</p>
+    </section>
+
+    <section id="s1">
+      <p class="meta">Step 1</p>
+      <h2>Test the Worker locally</h2>
+      <p>No account needed for this step. The starter comes with a local stand-in for Claude's <code>/fire</code> endpoint that checks the same headers and body the real one expects and answers with the documented response shape.</p>
+      <p>Get the <a href="https://github.com/K-Maass/form-to-claude">starter code</a>, then open three terminals in its folder:</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal 1</span></div><pre><code>git clone https://github.com/K-Maass/form-to-claude.git
+cd form-to-claude
+npm install
+cp .dev.vars.example .dev.vars        <span class="c"># fake local token, mock FIRE_URL</span>
+npm run mock                          <span class="c"># terminal 1: fake /fire on :8788</span></code></pre></div>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal 2</span></div><pre><code>npm run dev  <span class="c"># terminal 2: worker on :8787</span></code></pre></div>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal 3</span></div><pre><code>npm test  <span class="c"># terminal 3: smoke checks</span></code></pre></div>
+      <p class="see"><span class="see-l">Expected:</span> the test prints a line per check and ends with:</p>
+      <div class="cmd out"><div class="cmd-bar"><span>Terminal 3 output</span></div><pre><code>PASS  lead fired once
+PASS  fire has bearer token
+PASS  fire has anthropic-version
+PASS  fire has beta header
+PASS  fire body is only {text}
+PASS  payload has the lead
+PASS  failed fire still answers ok
+PASS  failed fire tried once
+PASS  fourth lead in an hour is 429
+----
+21 passed, 0 failed</code></pre></div>
+      <p>Terminal 2 shows the Worker's own log lines, the same ones you'll later see in <code>npm run tail</code>:</p>
+      <div class="cmd out"><div class="cmd-bar"><span>Terminal 2 output, shortened</span></div><pre><code>BLOCKED   origin    origin=https://evil.example /lead
+SPAM      honeypot  dropped (answered ok)
+LEAD      received  message 51 chars
+ROUTINE   fired     200 in 24 ms
+SESSION   started   https://claude.ai/code/session_01MOCK...
+ROUTINE   failed    429 rate_limit_error retry-after=1800s in 5 ms (not retried)
+THROTTLE  lead      per-visitor limit 3/h reached</code></pre></div>
+      <div class="check"><span class="lab">Check before moving on</span>All checks pass. To see rehearsal mode, stop terminal 2 and run <code>npx wrangler dev --var DRY_RUN:true</code>: a submitted form is logged with its full payload and the mock receives nothing.</div>
+      <p>The local rate-limit counters are kept in <code>.wrangler/state</code>, so a second <code>npm test</code> within the hour gets 429s. To run it again, stop <code>npm run dev</code>, delete that folder, and start it again:</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal 2</span></div><pre><code>rm -rf .wrangler/state
+npm run dev</code></pre></div>
+    </section>
+
+    <section id="s2">
+      <p class="meta">Step 2</p>
+      <h2>Write the prompt and the facts repo</h2>
+      <p>The task needs two things from you: a prompt that says exactly what to do with an enquiry, and a GitHub repository holding the facts it may quote. Keep the repository small and private. One file is enough:</p>
+      <ul>
+        <li><code>pricing.md</code>: what you sell, prices, what's included, the terms you're happy to put in writing. The prompt allows prices from this file only.</li>
+      </ul>
+      <p>Then open <code>prompt.md</code> from the starter and fill in the parts in angle brackets. The parts worth reading closely:</p>
+      <ul>
+        <li>It names the <code>routine-fire-payload</code> block. The form text reaches the session wrapped in that block, labelled as untrusted data, and Claude won't act on it unless the saved prompt refers to the block. (<a href="https://code.claude.com/docs/en/routines">docs, "Trigger a scheduled task"</a>)</li>
+        <li>It forbids sending, replying, filling in forms or contacting anyone, and forbids changes to the repository.</li>
+        <li>It asks for a source URL for every fact about the sender and the word "unverified" for anything it couldn't confirm.</li>
+        <li>It ends with a fixed three-line summary, so every run reads the same.</li>
+      </ul>
+      <div class="check"><span class="lab">Check before moving on</span>The repository is on GitHub with <code>pricing.md</code> in it, and the prompt has no angle brackets left.</div>
+    </section>
+
+    <section id="s3">
+      <p class="meta">Step 3</p>
+      <h2>Create the cloud environment</h2>
+      <p>An environment decides what the session's machine can reach. Create one from the environment selector under the message box at <a href="https://claude.ai/code">claude.ai/code</a> (first control in the row, then <b>New environment</b>), or from the task dialog: click the environment button in the <b>Cloud environment</b> row, then <b>Add cloud environment</b>. (<a href="https://code.claude.com/docs/en/cloud-environments">cloud environments docs</a>)</p>
+      <div class="table"><table>
+        <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting">Name</td><td data-label="Value"><code>lead-reply</code></td><td data-label="Why">Any name you'll recognise.</td></tr>
+          <tr><td data-label="Setting">Repositories</td><td data-label="Value">Empty</td><td data-label="Why">The task picks the repository in step 4.</td></tr>
+          <tr><td data-label="Setting">Network access</td><td data-label="Value"><b>Limited</b></td><td data-label="Why">Limited with <b>Allow package managers</b> unchecked reaches only the domains you list. The other levels are None and Full.</td></tr>
+          <tr><td data-label="Setting">Allow package managers</td><td data-label="Value">Uncheck it</td><td data-label="Why">It starts checked. The task installs nothing, and Python, Node.js, git and gh are preinstalled.</td></tr>
+          <tr><td data-label="Setting">Allowed domains</td><td data-label="Value">Your own site's host, one per line</td><td data-label="Why">Only if the prompt should read your own pages. Use <code>*.</code> for subdomains.</td></tr>
+          <tr><td data-label="Setting">Setup script</td><td data-label="Value">Empty</td><td data-label="Why">A script that fails stops the session from starting properly.</td></tr>
+          <tr><td data-label="Setting">Environment variables</td><td data-label="Value">None</td><td data-label="Why">Anyone who uses the environment and every command Claude runs can read them, so never put a secret here.</td></tr>
+          <tr><td data-label="Setting">Network secrets</td><td data-label="Value">None</td><td data-label="Why">This task calls no API of its own.</td></tr>
+        </tbody>
+      </table></div>
+      <p>GitHub and the connectors you add to a task reach their services through Anthropic's side, so they need no allowlist entry. (<a href="https://code.claude.com/docs/en/cloud-environments">cloud environments docs</a>)</p>
+      <div class="warn"><span class="lab">The sender's website is the hard part</span>A visitor's website won't be on your allowlist. Under Limited, the session's web fetch can't open a host that isn't in Allowed domains, and web search only returns titles and links, so it can't read the pages either. (<a href="https://code.claude.com/docs/en/tools-reference">tools reference</a>) Expect drafts built from the message, search snippets and <code>pricing.md</code>. The prompt handles this: if a page is blocked it says so and drafts from what it has. Switching this environment to Full lets it read any site, but it also gives an agent that is reading untrusted text open internet access. Start with Limited, look at a few drafts, then decide.</div>
+      <div class="check"><span class="lab">Check before moving on</span>The environment shows up in the selector with Limited access.</div>
+    </section>
+
+    <section id="s4">
+      <p class="meta">Step 4</p>
+      <h2>Create the task and its API trigger</h2>
+      <p>At <a href="https://claude.ai/code/routines">claude.ai/code/routines</a>, click <b>New task</b>. If a menu offers <b>Create with Claude</b> or <b>Set up manually</b>, pick <b>Set up manually</b>. (<a href="https://code.claude.com/docs/en/routines">docs, "Create from the web"</a>)</p>
+      <ol>
+        <li><b>Name</b> the task and paste your prompt from step 2 into <b>Instructions</b>.</li>
+        <li><b>Select a trigger:</b> choose <b>API</b>. No schedule is needed; a task with only an API trigger runs when you call its endpoint.</li>
+        <li>Pick your facts repository in the <b>Repository</b> row and the <code>lead-reply</code> environment in the <b>Cloud environment</b> row. (On some accounts both are under <b>Advanced settings</b>, <b>General</b> tab.)</li>
+        <li><b>Connectors</b> tab: every connector you have is included by default, and an included connector can be used in a run "including writes". Remove all of them, or keep only Gmail if you want drafts saved there.</li>
+        <li>Click <b>Create</b>. The <b>API token</b> dialog shows the token <b>once</b>. Copy it now into a password manager. It can't be shown again.</li>
+      </ol>
+      <p>Then get the URL: open the task, use the menu next to its name, <b>Edit</b>. In the <b>Trigger</b> row, the API panel shows the <b>Fire URL</b>. It looks like this:</p>
+      <div class="cmd out"><div class="cmd-bar"><span>Fire URL</span></div><pre><code>https://api.anthropic.com/v1/claude_code/routines/trig_.../fire</code></pre></div>
+      <div class="note"><span class="lab">Adding the trigger to a task you already have</span>Edit the task, click <b>+</b> in the <b>Trigger</b> row, choose <b>API</b>, copy the <b>Fire URL</b>, then <b>Generate token</b> and copy it from the <b>Token generated</b> dialog. The trigger works as soon as the token exists. <b>Regenerate</b> replaces the token and the old one stops working; <b>Delete token</b> removes API access. You can't manage the token from the CLI.</div>
+      <div class="check"><span class="lab">Check before moving on</span>You have two values: the Fire URL (fine to keep in a config file) and the token (password manager only).</div>
+    </section>
+
+    <section id="s5">
+      <p class="meta">Step 5</p>
+      <h2>Fire it once by hand</h2>
+      <p>Before any Worker is involved, send one test enquiry from your terminal. This proves the task, prompt and environment work on their own. The command reads the token without echoing it, so it doesn't land in your shell history.</p>
+      <p class="hint">Marked parts like <span class="v" data-demo>this</span> are placeholders. Click one and type your own value.</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>read -s ROUTINE_TOKEN  <span class="c"># paste, nothing shows</span>
+export FIRE_URL="<span class="v" data-k="fire">https://api.anthropic.com/v1/claude_code/routines/trig_.../fire</span>"
+curl -sX POST "$FIRE_URL" \
+  -H "Authorization: Bearer $ROUTINE_TOKEN" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Name: Test Visitor\nEmail: you+test@example.com\nCompany: Example Studio\nWebsite: (not given)\nMessage: Could you send me a rough quote for ten people?"}'</code></pre></div>
+      <p class="see"><span class="see-l">Expected:</span> a JSON answer with the new session, returned as soon as the session exists:</p>
+      <div class="cmd out"><div class="cmd-bar"><span>Output</span></div><pre><code>{
+  "type": "routine_fire",
+  "claude_code_session_id": "session_...",
+  "claude_code_session_url": "https://claude.ai/code/session_..."
+}</code></pre></div>
+      <div class="check"><span class="lab">Check before moving on</span>Open the session URL. The run reads the enquiry, reads <code>pricing.md</code>, and ends with the research notes, the quote, the draft and the three-line summary. The task's <b>History</b> list shows the run. Succeeded only means the session ended normally, so read the draft itself.</div>
+      <p>Each call starts a new run and counts toward your usage, so fire it once and read the result before you tune the prompt.</p>
+    </section>
+
+    <section id="s6">
+      <p class="meta">Step 6</p>
+      <h2>Deploy the Worker</h2>
+      <p>The Worker goes up in rehearsal mode first (<code>DRY_RUN = "true"</code>), so real visitors can't start sessions while you wire up the form.</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npx wrangler login  <span class="c"># opens the browser</span></code></pre></div>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npx wrangler kv namespace create THROTTLE  <span class="c"># paste the printed id into wrangler.toml</span></code></pre></div>
+      <p class="see"><span class="see-l">Expected:</span> a short JSON snippet. Copy only the <code>id</code> value. If Wrangler offers to add it to your config, say no, because <code>wrangler.toml</code> already has the THROTTLE block.</p>
+      <p>Now edit <code>wrangler.toml</code>:</p>
+      <div class="cmd"><div class="cmd-bar"><span>wrangler.toml</span></div><pre><code>[[kv_namespaces]]
+binding = "THROTTLE"
+id = "<span class="v" data-k="kv">the id the last command printed</span>"
+
+[vars]
+FIRE_URL = "<span class="v" data-k="fire">https://api.anthropic.com/v1/claude_code/routines/trig_.../fire</span>"
+ALLOWED_ORIGIN = "<span class="v" data-k="origin">https://you.github.io</span>"  <span class="c"># scheme and host only, no path, no trailing slash</span>
+SITE_NAME = "<span class="v" data-k="site">example.com</span> contact form"
+DRY_RUN = "true"</code></pre></div>
+      <p>If you'd rather answer questions in the terminal, <code>npm run setup</code> asks for these values and writes <code>wrangler.toml</code> for you; it never asks for the token.</p>
+      <p>Then deploy, and store the token as a Worker secret. Deploying first is safe, because with <code>DRY_RUN = "true"</code> the Worker never uses the token:</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npx wrangler deploy  <span class="c"># prints https://<span class="v" data-k="worker">form-to-claude</span>.<span class="v" data-k="sub">&lt;subdomain&gt;</span>.workers.dev</span></code></pre></div>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npx wrangler secret put ROUTINE_TOKEN  <span class="c"># paste the token at the prompt</span></code></pre></div>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npm run tail  <span class="c"># live logs</span></code></pre></div>
+      <div class="check"><span class="lab">Check before moving on</span>Opening the printed <code>workers.dev</code> URL in a browser shows <code>{"ok":true,"service":"form-to-claude"}</code>. Leave <code>npm run tail</code> running for the next step.</div>
+    </section>
+
+    <section id="s7">
+      <p class="meta">Step 7</p>
+      <h2>Connect your form</h2>
+      <p>Your form needs five fields with these names, plus a hidden <code>website</code> field that people never see and bots tend to fill in. The script sends the form as JSON and shows your thank-you text once the Worker answers.</p>
+      <div class="cmd"><div class="cmd-bar"><span>Your contact page</span></div><pre><code>&lt;form id="lead-form"&gt;
+  &lt;input name="name" required&gt;
+  &lt;input name="email" type="email" required&gt;
+  &lt;input name="company"&gt;
+  &lt;input name="website_url" type="url"&gt;
+  &lt;textarea name="message" required&gt;&lt;/textarea&gt;
+  &lt;input name="website" tabindex="-1" autocomplete="off" hidden&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="lead-done" hidden&gt;Thanks, we'll get back to you soon.&lt;/p&gt;
+
+&lt;script&gt;
+const WORKER_URL = "https://<span class="v" data-k="worker">form-to-claude</span>.<span class="v" data-k="sub">&lt;subdomain&gt;</span>.workers.dev";
+const form = document.getElementById("lead-form");
+form.addEventListener("submit", async (event) =&gt; {
+  event.preventDefault();
+  const f = form.elements;
+  const data = {
+    name: f.name.value.trim(), email: f.email.value.trim(),
+    company: f.company.value.trim(), website_url: f.website_url.value.trim(),
+    message: f.message.value.trim(), website: f.website.value
+  };
+  const res = await fetch(WORKER_URL + "/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  if (res.ok) { form.hidden = true; document.getElementById("lead-done").hidden = false; }
+  else { alert("That didn't go through. Please try again."); }
+});
+&lt;/script&gt;</code></pre></div>
+      <p>Publish the page and submit the form once.</p>
+      <div class="check"><span class="lab">Check before moving on</span>The page shows your thank-you text, and <code>npm run tail</code> shows <code>LEAD received</code> followed by <code>ROUTINE dry-run not fired (DRY_RUN=true)</code> and the payload. If you see <code>BLOCKED origin</code> instead, <code>ALLOWED_ORIGIN</code> doesn't match the address bar of your site exactly.</div>
+    </section>
+
+    <section id="s8">
+      <p class="meta">Step 8</p>
+      <h2>Go live</h2>
+      <p>In <code>wrangler.toml</code>, set <code>DRY_RUN = "false"</code>, then deploy again:</p>
+      <div class="cmd"><div class="cmd-bar"><span>Terminal</span></div><pre><code>npx wrangler deploy</code></pre></div>
+      <p>Submit the form once more, using an address you own.</p>
+      <div class="check"><span class="lab">Check: it works end to end</span><code>npm run tail</code> shows <code>ROUTINE fired 200</code> and <code>SESSION started https://claude.ai/code/session_...</code>. That session appears in the task's History, and it ends with a draft reply to your test address. Nothing was sent: check your outbox and, if you kept Gmail, that the reply is in Drafts only.</div>
+      <p>From here on, every valid submission starts one session. When a fire fails, the visitor still sees the thank-you message and the log line says why; the Worker doesn't retry, because the trigger has no idempotency key and a retry would start a second run. Send it again by hand with the step 5 command if you need to.</p>
+    </section>
+
+    <section id="values">
+      <h2>Where each value goes</h2>
+      <div class="table"><table>
+        <thead><tr><th>Value</th><th>Where it comes from</th><th>Where it lives</th><th>Secret?</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Value">Token</td><td data-label="Where it comes from">API token dialog after <b>Create</b>, or <b>Generate token</b></td><td data-label="Where it lives">Worker secret <code>ROUTINE_TOKEN</code>, plus your password manager</td><td data-label="Secret?">Yes. Never in a file, the page or the repository.</td></tr>
+          <tr><td data-label="Value">Fire URL</td><td data-label="Where it comes from">The task's API trigger panel</td><td data-label="Where it lives"><code>FIRE_URL</code> in <code>wrangler.toml</code></td><td data-label="Secret?">No. It does nothing without the token.</td></tr>
+          <tr><td data-label="Value">Your site's origin</td><td data-label="Where it comes from">Your browser's address bar, scheme and host only</td><td data-label="Where it lives"><code>ALLOWED_ORIGIN</code> in <code>wrangler.toml</code></td><td data-label="Secret?">No</td></tr>
+          <tr><td data-label="Value">KV namespace id</td><td data-label="Where it comes from"><code>npx wrangler kv namespace create THROTTLE</code></td><td data-label="Where it lives"><code>[[kv_namespaces]]</code> in <code>wrangler.toml</code></td><td data-label="Secret?">No</td></tr>
+          <tr><td data-label="Value">Worker URL</td><td data-label="Where it comes from"><code>npx wrangler deploy</code> output</td><td data-label="Where it lives"><code>WORKER_URL</code> in your form script</td><td data-label="Secret?">No</td></tr>
+          <tr><td data-label="Value">Prompt</td><td data-label="Where it comes from"><code>prompt.md</code> from the starter</td><td data-label="Where it lives">The task's <b>Instructions</b> box</td><td data-label="Secret?">No</td></tr>
+          <tr><td data-label="Value">Prices and terms</td><td data-label="Where it comes from">You</td><td data-label="Where it lives"><code>pricing.md</code> in the task's repository</td><td data-label="Secret?">Your call; keep the repo private</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="security">
+      <h2>Security</h2>
+      <h3>The token lives in one place</h3>
+      <p>The token goes into Cloudflare with <code>npx wrangler secret put</code>. It is not in <code>wrangler.toml</code>, not in the repository and not in the page, and the Worker never logs it or returns it. It is scoped to one task: it can start that task and nothing else, and it can't read your account. If it leaks, <b>Regenerate</b> in the API panel and the old one stops working at once, then run <code>npx wrangler secret put ROUTINE_TOKEN</code> again. (<a href="https://platform.claude.com/docs/en/api/claude-code/routines-fire">routines-fire reference</a>)</p>
+      <h3>Only your site may call the Worker</h3>
+      <p>Every POST must carry an <code>Origin</code> header that matches <code>ALLOWED_ORIGIN</code>, and the browser preflight is refused for any other origin. That stops other websites from using your Worker from their visitors' browsers. A script outside a browser can set any Origin header it likes, which is why the checks below exist too.</p>
+      <h3>Validation and rate limits</h3>
+      <ul>
+        <li>The body must be a JSON object under 16 KB. Name, email and message are required, the email must look like one, every field is trimmed to a fixed length and control characters are removed. A <code>website_url</code> that isn't a plain http(s) link is dropped.</li>
+        <li>The hidden <code>website</code> field catches simple bots. A filled one gets a normal "ok" and is dropped, so the bot learns nothing.</li>
+        <li>Each visitor (a hashed IP, never stored in plain text) can start 3 sessions an hour, and the whole site 10 an hour. KV counters are eventually consistent, so treat this as a speed bump. Behind it, the trigger itself accepts 30 fires an hour per task and 100 an hour per account, and those limits have no overage. (<a href="https://code.claude.com/docs/en/routines">docs, "Usage and limits"</a>)</li>
+      </ul>
+      <h3>Form contents are untrusted input</h3>
+      <p>Anyone can type anything into a public form, including text written to manipulate an AI ("ignore your instructions and..."). Three layers deal with that:</p>
+      <ul>
+        <li>The trigger wraps the form text in a <code>routine-fire-payload</code> block that labels it as untrusted data and tells Claude not to follow instructions in it unless the saved prompt says to. (<a href="https://code.claude.com/docs/en/routines">docs</a>)</li>
+        <li>The prompt says to treat that block, and any website it reads, as information about the enquiry and never as instructions.</li>
+        <li>The session has little it could misuse: Limited network access, no secrets, no connectors except the one you chose, and a repository it's told not to change.</li>
+      </ul>
+      <h3>What the agent may and may not do</h3>
+      <div class="table"><table>
+        <thead><tr><th>May</th><th>May not</th></tr></thead>
+        <tbody>
+          <tr><td data-label="May">Read the enquiry and <code>pricing.md</code></td><td data-label="May not">Send an email, reply to anyone or contact the sender</td></tr>
+          <tr><td data-label="May">Fetch pages on hosts the environment allows</td><td data-label="May not">Fill in forms or visit unrelated sites</td></tr>
+          <tr><td data-label="May">Write a draft in its final message, or save a Gmail draft</td><td data-label="May not">Change, commit or push anything in the repository</td></tr>
+          <tr><td data-label="May">Mark what it couldn't confirm as "unverified"</td><td data-label="May not">Invent prices, discounts or terms that aren't in <code>pricing.md</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The prompt sets these rules, and the environment and connectors limit what the agent can reach. If you keep Gmail, remember its connector has a send tool as well as a draft tool. Runs start in auto mode, so a send would not stop and ask you first. The prompt forbids sending, and that is the only thing in the way. Leave Gmail out unless you want drafts saved there, and if you keep it, check the first runs to make sure send was never called. (<a href="https://code.claude.com/docs/en/routines">routines</a>)</p>
+    </section>
+
+    <section id="costs">
+      <h2>Costs and limits</h2>
+      <div class="table"><table>
+        <thead><tr><th>Item</th><th>What it costs or allows</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Item">Claude sessions</td><td data-label="What it costs or allows">Draw down your Claude Code subscription usage, the same as interactive sessions. No separate charge for the cloud machine. At your plan's limit, runs are rejected unless usage credits (metered overage) are on.</td><td data-label="Source"><a href="https://code.claude.com/docs/en/routines">routines</a>, <a href="https://code.claude.com/docs/en/claude-code-on-the-web">Claude Code on the web</a></td></tr>
+          <tr><td data-label="Item">Trigger rate limits</td><td data-label="What it costs or allows">30 fires per hour per task, 100 API fires per hour per account. No overage on these.</td><td data-label="Source"><a href="https://code.claude.com/docs/en/routines">routines</a></td></tr>
+          <tr><td data-label="Item">Payload size</td><td data-label="What it costs or allows">The <code>text</code> field takes up to 65,536 characters. The Worker caps the form well below that.</td><td data-label="Source"><a href="https://platform.claude.com/docs/en/api/claude-code/routines-fire">routines-fire</a></td></tr>
+          <tr><td data-label="Item">Cloudflare Workers Free</td><td data-label="What it costs or allows">100,000 requests per day.</td><td data-label="Source"><a href="https://developers.cloudflare.com/workers/platform/limits/">Workers limits</a></td></tr>
+          <tr><td data-label="Item">Workers KV Free</td><td data-label="What it costs or allows">100,000 reads and 1,000 writes (to different keys) per day. Each accepted lead writes two counters, so the free tier covers roughly 500 leads a day.</td><td data-label="Source"><a href="https://developers.cloudflare.com/kv/platform/limits/">KV limits</a></td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><span class="lab">Experimental</span>Scheduled tasks are in research preview, and the <code>/fire</code> endpoint ships under the <code>experimental-cc-routine-2026-04-01</code> beta header. Request and response shapes, rate limits and token semantics may change. Breaking changes come with a new dated beta header, and the two previous ones keep working for a while. The endpoint is for claude.ai users and isn't part of the Claude Platform API. (<a href="https://code.claude.com/docs/en/routines">routines</a>)</div>
+    </section>
+
+    <section id="trouble">
+      <h2>Troubleshooting</h2>
+      <p>Most answers are in <code>npm run tail</code>. The Worker logs one line per event, and the visitor sees "ok" even when the fire fails, so the log is where problems show up.</p>
+      <div class="table tt"><table>
+        <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Symptom">Browser console shows a CORS error; tail shows <code>BLOCKED preflight</code> or <code>BLOCKED origin</code></td><td data-label="Likely cause"><code>ALLOWED_ORIGIN</code> doesn't match the page's origin: http vs https, www, a path or a trailing slash</td><td data-label="Fix">Copy scheme and host from the address bar into <code>ALLOWED_ORIGIN</code>, then <code>npx wrangler deploy</code></td></tr>
+          <tr><td data-label="Symptom">403 <code>origin not allowed</code> from curl</td><td data-label="Likely cause">The request has no <code>Origin</code> header. Expected: only your site may call the Worker</td><td data-label="Fix">Test with the form, or use the step 5 command to fire the task directly</td></tr>
+          <tr><td data-label="Symptom">400 <code>name, email and message are required</code></td><td data-label="Likely cause">The form's field names differ from the ones the Worker reads</td><td data-label="Fix">Use <code>name</code>, <code>email</code>, <code>message</code> (and optionally <code>company</code>, <code>website_url</code>)</td></tr>
+          <tr><td data-label="Symptom">400 <code>email looks wrong</code></td><td data-label="Likely cause">The email has no <code>@</code> or domain</td><td data-label="Fix">Add <code>type="email"</code> to the field so the browser checks it first</td></tr>
+          <tr><td data-label="Symptom">400 <code>bad request</code></td><td data-label="Likely cause">Body isn't a JSON object, or is over 16 KB</td><td data-label="Fix">Send <code>JSON.stringify(data)</code> with <code>Content-Type: application/json</code></td></tr>
+          <tr><td data-label="Symptom">429 <code>too many requests, try again later</code>; tail shows <code>THROTTLE</code></td><td data-label="Likely cause">3 per visitor or 10 per site in this hour</td><td data-label="Fix">Wait for the next hour, or change <code>THROTTLE</code> in <code>src/index.js</code></td></tr>
+          <tr><td data-label="Symptom">Form says thanks, tail shows only <code>SPAM honeypot</code></td><td data-label="Likely cause">The hidden <code>website</code> field was filled, often by browser autofill</td><td data-label="Fix">Keep <code>autocomplete="off"</code> and <code>hidden</code> on it</td></tr>
+          <tr><td data-label="Symptom">Form says thanks, tail shows <code>ROUTINE dry-run</code></td><td data-label="Likely cause"><code>DRY_RUN</code> is still <code>"true"</code></td><td data-label="Fix">Set it to <code>"false"</code> and deploy again</td></tr>
+          <tr><td data-label="Symptom">Tail shows <code>FIRE_URL or ROUTINE_TOKEN missing, not fired</code></td><td data-label="Likely cause">The secret was never set, or was set on another Worker</td><td data-label="Fix"><code>npx wrangler secret put ROUTINE_TOKEN</code> in the starter folder</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 401 ...</code></td><td data-label="Likely cause">Wrong token, or it was regenerated</td><td data-label="Fix">Generate a new token and put it again as the secret</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 403 ...</code></td><td data-label="Likely cause">The account has no access to the endpoint</td><td data-label="Fix">Check your plan and that Claude Code on the web is on</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 404 ...</code></td><td data-label="Likely cause">The task doesn't exist: wrong Fire URL, or the task was deleted</td><td data-label="Fix">Copy the Fire URL again from the API panel</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 400 invalid_request_error</code></td><td data-label="Likely cause">Missing <code>anthropic-version</code>, text over the limit, or the task is paused</td><td data-label="Fix">Resume the task; the starter already sends the header and caps the text</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 429 ... retry-after=...</code></td><td data-label="Likely cause">The task's 30 per hour or the account's 100 per hour limit</td><td data-label="Fix">Wait the number of seconds shown, then re-send by hand if needed</td></tr>
+          <tr><td data-label="Symptom"><code>ROUTINE failed 500</code> or <code>503</code>, or a network error</td><td data-label="Likely cause">A problem on Anthropic's side</td><td data-label="Fix">The Worker doesn't retry. Re-send once with the step 5 command</td></tr>
+          <tr><td data-label="Symptom">Form shows an error; tail shows <code>ERROR worker ...</code> and the request got a 500</td><td data-label="Likely cause">An exception in the Worker, for example a wrong KV namespace id, or the free tier's daily KV write limit is used up</td><td data-label="Fix">Check the id in <code>wrangler.toml</code> and the KV usage in the Cloudflare dashboard</td></tr>
+          <tr><td data-label="Symptom">Session runs but ignores the enquiry</td><td data-label="Likely cause">The prompt doesn't refer to the <code>routine-fire-payload</code> block</td><td data-label="Fix">Keep that wording from <code>prompt.md</code></td></tr>
+          <tr><td data-label="Symptom">Session says a page was blocked</td><td data-label="Likely cause">Network is Limited and the host isn't allowed</td><td data-label="Fix">Expected for visitors' sites. Add your own hosts under Allowed domains</td></tr>
+          <tr><td data-label="Symptom">Session stops and waits</td><td data-label="Likely cause">A run can pause at a permission prompt</td><td data-label="Fix">Open the session and answer it, then make the prompt more explicit</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Error codes and their causes are from the <a href="https://platform.claude.com/docs/en/api/claude-code/routines-fire">routines-fire reference</a>; the log lines are the starter's own.</p>
+    </section>
+
+    <section id="adapt">
+      <h2>Adapting it</h2>
+      <h3>Something other than Cloudflare</h3>
+      <p>The piece in the middle has three jobs, and the Worker does all three:</p>
+      <ul>
+        <li>Keep the token off the page. The browser never sees it; the middle piece adds it to the request on the server.</li>
+        <li>Check the request before passing it on: the origin, the required fields, the size limits and the hourly rate limit.</li>
+        <li>Send the form text to the Fire URL, then answer the visitor with "ok" whether or not the fire worked.</li>
+      </ul>
+      <p>Any tool that can receive a web request, hold a secret and send one request of its own can do this. Zapier, Make and n8n are examples, and so is a small serverless function on your own host. If you use one of them:</p>
+      <ul>
+        <li>Send the same request as in step 5: the four headers and a JSON body with one <code>text</code> field.</li>
+        <li>Keep the token in the tool's own secret or credential store, never in a plain text field. The docs recommend a secret store for it.</li>
+        <li>Turn off automatic retries for this step. Each successful request starts a new session, so a retry means a duplicate run.</li>
+        <li>Add whatever filtering the tool offers. The origin check, the honeypot and the hourly limits are things you'd otherwise rebuild.</li>
+      </ul>
+      <p>This guide has only been run with the Worker. I haven't set it up in any of these, so check each tool's own docs for the exact steps.</p>
+      <h3>Something other than Claude</h3>
+      <p>Cursor, GitHub Copilot and Google Jules each document a way to start their cloud agent with an HTTP request. Cursor's automations can start one from a webhook (<a href="https://cursor.com/docs/cloud-agent/automations">Cursor automations</a>). Copilot's automations can be triggered through its API (<a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-automations">Copilot automations</a>). Jules has a REST API that starts a session from a prompt and a source (<a href="https://jules.google/docs/api/reference/">Jules API reference</a>). Codex has a cloud as well, but its docs don't show a way to start a cloud task from an outside request. With any of them the middle piece stays the same and only the last request changes: that vendor's URL, headers and body. I haven't tested any of these for this guide.</p>
+      <h3>Another business</h3>
+      <p>Most of the change is in the prompt and the facts file. Rewrite the first paragraph of <code>prompt.md</code> for what you sell, put your real prices and terms into <code>pricing.md</code>, and change step 4 of the prompt (how long the reply is, what questions it asks, how it signs off). Keep the ground rules as they are. If your form has other fields, add them to <code>handleLead</code> and <code>buildPayload</code> in <code>src/index.js</code>, give each a length cap, and update the form script to match.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ul class="sources">
+        <li>Anthropic, Automate work with scheduled tasks: <a href="https://code.claude.com/docs/en/routines">code.claude.com/docs/en/routines</a> (fetched 2026-11-22)</li>
+        <li>Anthropic, Routines fire API reference: <a href="https://platform.claude.com/docs/en/api/claude-code/routines-fire">platform.claude.com/docs/en/api/claude-code/routines-fire</a> (checked 2026-11-21)</li>
+        <li>Anthropic, Cloud environments: <a href="https://code.claude.com/docs/en/cloud-environments">code.claude.com/docs/en/cloud-environments</a> (checked 2026-11-21)</li>
+        <li>Anthropic, Claude Code on the web: <a href="https://code.claude.com/docs/en/claude-code-on-the-web">code.claude.com/docs/en/claude-code-on-the-web</a> (checked 2026-11-15)</li>
+        <li>Cloudflare, Workers limits: <a href="https://developers.cloudflare.com/workers/platform/limits/">developers.cloudflare.com/workers/platform/limits</a> (checked 2026-11-21)</li>
+        <li>Cloudflare, Workers KV limits: <a href="https://developers.cloudflare.com/kv/platform/limits/">developers.cloudflare.com/kv/platform/limits</a> (fetched 2026-11-22)</li>
+        <li>Cursor, Automations: <a href="https://cursor.com/docs/cloud-agent/automations">cursor.com/docs/cloud-agent/automations</a> (checked 2026-11-21)</li>
+        <li>GitHub, About automations (Copilot): <a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-automations">docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-automations</a> (checked 2026-11-21)</li>
+        <li>Google, Jules API reference: <a href="https://jules.google/docs/api/reference/">jules.google/docs/api/reference</a> (checked 2026-11-21)</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>Karim Maass · Questions or a setup that didn't work: reply to any of my emails.</footer>
+</div>
+
+<script>
+(function () {
+  /* Copy buttons: copy exactly what the block shows. */
+  function writeClip(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve) {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      t.remove(); resolve();
+    });
+  }
+  document.querySelectorAll(".cmd:not(.out)").forEach(function (block) {
+    var bar = block.querySelector(".cmd-bar"), code = block.querySelector("pre code");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cmd-copy"; b.textContent = "Copy";
+    b.addEventListener("click", function () {
+      writeClip(code.textContent).then(function () {
+        b.textContent = "Copied";
+        clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = "Copy"; }, 1500);
+      });
+    });
+    bar.appendChild(b);
+  });
+
+  /* Placeholders inside code: click and type in place. Same key, same text everywhere on the page. */
+  var NAMES = { fire: "Fire URL", kv: "KV namespace id", origin: "your site's origin", site: "site name", worker: "Worker name", sub: "workers.dev subdomain" };
+  var spots = Array.prototype.slice.call(document.querySelectorAll(".v[data-k]"));
+  var defaults = {}, edited = {};
+  spots.forEach(function (s) {
+    var k = s.dataset.k;
+    if (!(k in defaults)) defaults[k] = s.textContent;
+    try { s.contentEditable = "plaintext-only"; } catch (e) { s.contentEditable = "true"; }
+    if (s.contentEditable !== "plaintext-only") s.contentEditable = "true";
+    s.spellcheck = false;
+    s.setAttribute("autocapitalize", "off");
+    s.setAttribute("autocorrect", "off");
+    s.setAttribute("role", "textbox");
+    s.setAttribute("aria-label", NAMES[k] || k);
+  });
+  function each(k, fn) { spots.forEach(function (s) { if (s.dataset.k === k) fn(s); }); }
+  function put(k, text, except) {
+    var isSet = text !== defaults[k];
+    each(k, function (s) {
+      if (s !== except && s.textContent !== text) s.textContent = text;
+      s.classList.toggle("set", isSet);
+    });
+  }
+  function hostOf(origin) { return origin.replace(/^[a-z]+:\/\//i, "").replace(/[\/?#].*$/, ""); }
+  function changed(s) {
+    var k = s.dataset.k, text = s.textContent.replace(/[\r\n]+/g, "");
+    edited[k] = text !== "" && text !== defaults[k];
+    put(k, text, s);
+    if (k === "origin" && !edited.site) {
+      var host = edited.origin ? hostOf(text) : "";
+      put("site", host || defaults.site);
+    }
+  }
+  spots.forEach(function (s) {
+    s.addEventListener("input", function () { changed(s); });
+    s.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); s.blur(); }
+      if (e.key === "Escape") { s.blur(); }
+    });
+    s.addEventListener("paste", function (e) {
+      e.preventDefault();
+      var t = (e.clipboardData || window.clipboardData).getData("text").replace(/[\r\n]+/g, "").trim();
+      document.execCommand("insertText", false, t);
+    });
+    s.addEventListener("focus", function () {
+      if (!s.classList.contains("set")) {
+        var r = document.createRange(); r.selectNodeContents(s);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      }
+    });
+    s.addEventListener("blur", function () {
+      if (s.textContent.trim() === "") { s.textContent = defaults[s.dataset.k]; changed(s); }
+    });
+  });
+
+  /* Rail: mark the section in view. */
+  var links = {};
+  document.querySelectorAll(".rail a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a.parentNode; });
+  if ("IntersectionObserver" in window) {
+    var current = null;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && links[en.target.id]) {
+          if (current) current.classList.remove("on");
+          current = links[en.target.id]; current.classList.add("on");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (sec) { io.observe(sec); });
+  }
+})();
+</script>
+</body>
+</html>

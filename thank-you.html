@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Here's the setup guide · Karim Maass</title>
+<style>
+@font-face { font-family: "Sinistre"; src: url("fonts/Sinistre-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Sneaky Times"; src: url("fonts/Sneaky-Times.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  --paper: #FBFAF6; --oat: #F4EEE1; --ink: #141413; --clay: #E26C46; --clay-deep: #B4502F;
+  --ink-2: rgba(20, 20, 19, .74); --ink-3: rgba(20, 20, 19, .52); --hair-soft: rgba(20, 20, 19, .18);
+  --display: "Sinistre", "Arial Narrow", sans-serif;
+  --text: "Sneaky Times", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 19px/1.6 var(--text); font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0; display: flex; align-items: center; justify-content: center; padding: 48px 16px; }
+main { width: 100%; max-width: 940px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; border-top: 1px solid var(--ink); padding-top: 28px; }
+.byline { font: 12px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 18px; }
+h1 { font: 700 clamp(40px, 6vw, 64px)/.98 var(--display); text-transform: uppercase; letter-spacing: .005em; font-feature-settings: "calt" 0, "liga" 0; margin: 0 0 22px; }
+p { margin: 0 0 18px; color: var(--ink-2); max-width: 34em; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--clay); }
+a:hover { color: var(--clay-deep); }
+.actions { margin: 30px 0 30px; padding: 16px 0; border-top: 1px solid var(--hair-soft); border-bottom: 1px solid var(--hair-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.button { display: inline-block; background: var(--clay); color: var(--paper); text-decoration: none; font: 14px/1 var(--mono); padding: 14px 20px; border-radius: 2px; }
+.button:hover { background: var(--clay-deep); color: var(--paper); }
+.secondary { font-size: 17px; }
+.sign { font: 12px/1.4 var(--mono); color: var(--ink-3); margin-top: 28px; }
+figure { margin: 0; }
+.photo { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--ink); }
+@media (max-width: 760px) {
+  body { font-size: 17.5px; padding: 28px 16px 40px; align-items: flex-start; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  figure { order: -1; max-width: 220px; }
+  h1 { font-size: 42px; }
+}
+@media print {
+  body { display: block; padding: 0; }
+  .button { border: 1px solid var(--ink); background: none; color: var(--ink); }
+}
+</style>
+</head>
+<body>
+  <main>
+    <div>
+      <p class="byline">Setup guide · Karim Maass</p>
+      <h1>Here's the setup guide</h1>
+      <p>Thanks for signing up. The guide takes you from nothing to a contact form that starts a Claude cloud session, which drafts a reply for you to review. I've also emailed you the link so you have it for later.</p>
+      <div class="actions">
+        <a class="button" href="./">Open the setup guide</a>
+        <a class="secondary" href="https://github.com/K-Maass/form-to-claude">Download the starter Worker</a>
+      </div>
+      <p>Start with step 1. It runs the Worker on your own machine against a fake Claude endpoint, so you can see the whole flow before you create any account.</p>
+      <p>If you get stuck, or you build this for a different kind of business, reply to one of my emails and tell me.</p>
+      <!-- TODO: add once the video is up: <p class="sign"><a href="VIDEO_LINK">Watch the video</a></p> -->
+      <p class="sign">Karim</p>
+    </div>
+    <figure><img class="photo" src="karim.jpg" alt="Photo of Karim Maass"></figure>
+  </main>
+</body>
+</html>
